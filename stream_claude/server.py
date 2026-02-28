@@ -43,6 +43,9 @@ class PromptRequest(BaseModel):
     model: str | None = None
     system_prompt: str | None = None
     max_budget_usd: float | None = None
+    session_id: str | None = None
+    resume: str | None = None
+    continue_conversation: bool = False
 
 
 class AskResponse(BaseModel):
@@ -53,6 +56,7 @@ class AskResponse(BaseModel):
     tools_used: list[str] = []
     duration_seconds: float = 0.0
     num_turns: int = 0
+    session_id: str = ""
 
 
 class ErrorResponse(BaseModel):
@@ -85,6 +89,12 @@ async def ask(request: PromptRequest) -> Any:
         cli_kwargs["system_prompt"] = request.system_prompt
     if request.max_budget_usd is not None:
         cli_kwargs["max_budget_usd"] = request.max_budget_usd
+    if request.session_id is not None:
+        cli_kwargs["session_id"] = request.session_id
+    if request.resume is not None:
+        cli_kwargs["resume"] = request.resume
+    if request.continue_conversation:
+        cli_kwargs["continue_conversation"] = request.continue_conversation
 
     try:
         cli = StreamCLI(**cli_kwargs)
@@ -109,6 +119,7 @@ async def ask(request: PromptRequest) -> Any:
         tools_used=result.tools_used,
         duration_seconds=result.duration_seconds,
         num_turns=result.num_turns,
+        session_id=result.session_id,
     )
 
 
@@ -122,6 +133,12 @@ async def stream(request: PromptRequest) -> StreamingResponse:
         cli_kwargs["system_prompt"] = request.system_prompt
     if request.max_budget_usd is not None:
         cli_kwargs["max_budget_usd"] = request.max_budget_usd
+    if request.session_id is not None:
+        cli_kwargs["session_id"] = request.session_id
+    if request.resume is not None:
+        cli_kwargs["resume"] = request.resume
+    if request.continue_conversation:
+        cli_kwargs["continue_conversation"] = request.continue_conversation
 
     cli = StreamCLI(**cli_kwargs)
 

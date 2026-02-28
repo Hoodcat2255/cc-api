@@ -74,3 +74,4 @@ class StreamResult:
     exit_code: int = 0
     num_turns: int = 0
     model_usage: dict = field(default_factory=dict)
+    session_id: str = ""
