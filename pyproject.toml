@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stream-claude"
+version = "0.1.0"
+description = "Python wrapper for Claude Code CLI streaming with NDJSON parsing"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "hoodcat"}
+]
+dependencies = [
+    "click>=8.0",
+]
+
+[project.optional-dependencies]
+rich = ["rich>=13.0"]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21",
+]
+
+[project.scripts]
+stream-claude = "stream_claude.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
