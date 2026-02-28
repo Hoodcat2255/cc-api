@@ -91,6 +91,91 @@ class TestCLIEdgeCases:
         assert result.exit_code == 0
 
 
+class TestSessionOptions:
+    """Tests for session-related CLI options (--resume, --continue, --session-id)."""
+
+    @patch("stream_claude.cli.StreamCLI")
+    def test_resume_option(self, mock_cli_cls, runner):
+        """--resume sess-abc should pass resume='sess-abc' to StreamCLI."""
+        mock_cli = MagicMock()
+        mock_cli.stream_text.return_value = iter(["Hi"])
+        mock_cli_cls.return_value = mock_cli
+
+        result = runner.invoke(main, ["--resume", "sess-abc", "Hello"])
+        assert result.exit_code == 0, f"CLI failed: {result.output}"
+        mock_cli_cls.assert_called_once()
+        call_kwargs = mock_cli_cls.call_args[1]
+        assert call_kwargs["resume"] == "sess-abc"
+
+    @patch("stream_claude.cli.StreamCLI")
+    def test_resume_short_flag(self, mock_cli_cls, runner):
+        """-r sess-abc should pass resume='sess-abc' to StreamCLI."""
+        mock_cli = MagicMock()
+        mock_cli.stream_text.return_value = iter(["Hi"])
+        mock_cli_cls.return_value = mock_cli
+
+        result = runner.invoke(main, ["-r", "sess-abc", "Hello"])
+        assert result.exit_code == 0, f"CLI failed: {result.output}"
+        mock_cli_cls.assert_called_once()
+        call_kwargs = mock_cli_cls.call_args[1]
+        assert call_kwargs["resume"] == "sess-abc"
+
+    @patch("stream_claude.cli.StreamCLI")
+    def test_continue_flag(self, mock_cli_cls, runner):
+        """--continue should pass continue_conversation=True to StreamCLI."""
+        mock_cli = MagicMock()
+        mock_cli.stream_text.return_value = iter(["Hi"])
+        mock_cli_cls.return_value = mock_cli
+
+        result = runner.invoke(main, ["--continue", "Hello"])
+        assert result.exit_code == 0, f"CLI failed: {result.output}"
+        mock_cli_cls.assert_called_once()
+        call_kwargs = mock_cli_cls.call_args[1]
+        assert call_kwargs["continue_conversation"] is True
+
+    @patch("stream_claude.cli.StreamCLI")
+    def test_continue_short_flag(self, mock_cli_cls, runner):
+        """-c should pass continue_conversation=True to StreamCLI."""
+        mock_cli = MagicMock()
+        mock_cli.stream_text.return_value = iter(["Hi"])
+        mock_cli_cls.return_value = mock_cli
+
+        result = runner.invoke(main, ["-c", "Hello"])
+        assert result.exit_code == 0, f"CLI failed: {result.output}"
+        mock_cli_cls.assert_called_once()
+        call_kwargs = mock_cli_cls.call_args[1]
+        assert call_kwargs["continue_conversation"] is True
+
+    @patch("stream_claude.cli.StreamCLI")
+    def test_session_id_option(self, mock_cli_cls, runner):
+        """--session-id sess-xyz should pass session_id='sess-xyz' to StreamCLI."""
+        mock_cli = MagicMock()
+        mock_cli.stream_text.return_value = iter(["Hi"])
+        mock_cli_cls.return_value = mock_cli
+
+        result = runner.invoke(main, ["--session-id", "sess-xyz", "Hello"])
+        assert result.exit_code == 0, f"CLI failed: {result.output}"
+        mock_cli_cls.assert_called_once()
+        call_kwargs = mock_cli_cls.call_args[1]
+        assert call_kwargs["session_id"] == "sess-xyz"
+
+    @patch("stream_claude.cli.StreamCLI")
+    def test_no_session_options_by_default(self, mock_cli_cls, runner):
+        """Without session flags, session_id/resume/continue_conversation should be absent or default."""
+        mock_cli = MagicMock()
+        mock_cli.stream_text.return_value = iter(["Hi"])
+        mock_cli_cls.return_value = mock_cli
+
+        result = runner.invoke(main, ["Hello"])
+        assert result.exit_code == 0, f"CLI failed: {result.output}"
+        mock_cli_cls.assert_called_once()
+        call_kwargs = mock_cli_cls.call_args[1]
+        # These keys should either not be present or be None/False
+        assert call_kwargs.get("resume") is None
+        assert call_kwargs.get("session_id") is None
+        assert call_kwargs.get("continue_conversation") in (None, False)
+
+
 class TestReadStdin:
     """_read_stdin tests."""
 

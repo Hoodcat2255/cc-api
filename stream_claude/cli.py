@@ -150,6 +150,21 @@ def _combine_prompt(prompt: str | None, stdin_content: str | None) -> str:
     default=False,
     help="Include partial message chunks.",
 )
+@click.option(
+    "--resume", "-r",
+    help="Resume a previous session by session ID.",
+)
+@click.option(
+    "--continue", "-c",
+    "continue_conversation",
+    is_flag=True,
+    default=False,
+    help="Continue the most recent conversation.",
+)
+@click.option(
+    "--session-id",
+    help="Use a specific session ID.",
+)
 @click.version_option(package_name="stream-claude")
 def main(
     prompt: str | None,
@@ -167,6 +182,9 @@ def main(
     verbose: bool,
     no_retry: bool,
     include_partial: bool,
+    resume: str | None,
+    continue_conversation: bool,
+    session_id: str | None,
 ) -> None:
     """Stream responses from Claude Code CLI.
 
@@ -207,18 +225,26 @@ def main(
 
     # Create client
     tools_list = config.allowed_tools
-    cli = StreamCLI(
-        model=config.model,
-        system_prompt=config.system_prompt,
-        max_budget_usd=config.max_budget_usd,
-        allowed_tools=tools_list,
-        permission_mode=config.permission_mode,
-        cwd=config.cwd,
-        timeout_seconds=config.timeout_seconds,
-        effort=config.effort,
-        include_partial_messages=config.include_partial_messages,
-        retry=not no_retry,
-    )
+    cli_kwargs: dict[str, Any] = {
+        "model": config.model,
+        "system_prompt": config.system_prompt,
+        "max_budget_usd": config.max_budget_usd,
+        "allowed_tools": tools_list,
+        "permission_mode": config.permission_mode,
+        "cwd": config.cwd,
+        "timeout_seconds": config.timeout_seconds,
+        "effort": config.effort,
+        "include_partial_messages": config.include_partial_messages,
+        "retry": not no_retry,
+    }
+    if resume is not None:
+        cli_kwargs["resume"] = resume
+    if continue_conversation:
+        cli_kwargs["continue_conversation"] = True
+    if session_id is not None:
+        cli_kwargs["session_id"] = session_id
+
+    cli = StreamCLI(**cli_kwargs)
 
     # Create formatter
     formatter = OutputFormatter(

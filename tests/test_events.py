@@ -186,3 +186,18 @@ class TestStreamResult:
         assert result.tools_used == ["Read", "Write"]
         assert result.duration_seconds == 2.5
         assert result.num_turns == 2
+
+
+class TestStreamResultSessionId:
+    """StreamResult session_id field tests (TDD RED)."""
+
+    def test_stream_result_has_session_id_field(self):
+        """StreamResult() should have a session_id attribute defaulting to empty string."""
+        result = StreamResult()
+        assert hasattr(result, "session_id")
+        assert result.session_id == ""
+
+    def test_stream_result_session_id_can_be_set(self):
+        """StreamResult(session_id='sess-123') should store the value."""
+        result = StreamResult(session_id="sess-123")
+        assert result.session_id == "sess-123"

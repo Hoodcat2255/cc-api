@@ -476,6 +476,173 @@ class TestStreamEndpoint:
             assert "text" in data
 
 
+
+# ---------------------------------------------------------------------------
+# Session parameters (TDD RED phase - these should FAIL)
+# ---------------------------------------------------------------------------
+
+class TestSessionParameters:
+    """Tests for session_id, resume, and continue_conversation parameters."""
+
+    @pytest.mark.asyncio
+    async def test_ask_passes_session_id(self, sample_stream_result):
+        """POST /ask with session_id should forward it to StreamCLI."""
+        from stream_claude.server import app
+
+        with patch("stream_claude.server.StreamCLI") as MockCLI:
+            instance = MockCLI.return_value
+            instance.ask.return_value = sample_stream_result
+
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response = await client.post(
+                    "/ask",
+                    json={"prompt": "Hello", "session_id": "sess-abc"},
+                )
+
+        MockCLI.assert_called_once()
+        call_kwargs = MockCLI.call_args[1]
+        assert call_kwargs["session_id"] == "sess-abc"
+
+    @pytest.mark.asyncio
+    async def test_ask_passes_resume(self, sample_stream_result):
+        """POST /ask with resume should forward it to StreamCLI."""
+        from stream_claude.server import app
+
+        with patch("stream_claude.server.StreamCLI") as MockCLI:
+            instance = MockCLI.return_value
+            instance.ask.return_value = sample_stream_result
+
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response = await client.post(
+                    "/ask",
+                    json={"prompt": "Hello", "resume": "sess-xyz"},
+                )
+
+        MockCLI.assert_called_once()
+        call_kwargs = MockCLI.call_args[1]
+        assert call_kwargs["resume"] == "sess-xyz"
+
+    @pytest.mark.asyncio
+    async def test_ask_passes_continue_conversation(self, sample_stream_result):
+        """POST /ask with continue_conversation should forward it to StreamCLI."""
+        from stream_claude.server import app
+
+        with patch("stream_claude.server.StreamCLI") as MockCLI:
+            instance = MockCLI.return_value
+            instance.ask.return_value = sample_stream_result
+
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response = await client.post(
+                    "/ask",
+                    json={"prompt": "Hello", "continue_conversation": True},
+                )
+
+        MockCLI.assert_called_once()
+        call_kwargs = MockCLI.call_args[1]
+        assert call_kwargs["continue_conversation"] is True
+
+    @pytest.mark.asyncio
+    async def test_stream_passes_session_id(self, sample_stream_events):
+        """POST /stream with session_id should forward it to StreamCLI."""
+        from stream_claude.server import app
+
+        with patch("stream_claude.server.StreamCLI") as MockCLI:
+            instance = MockCLI.return_value
+            instance.stream.return_value = iter(sample_stream_events)
+
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response = await client.post(
+                    "/stream",
+                    json={"prompt": "Hello", "session_id": "sess-abc"},
+                )
+
+        MockCLI.assert_called_once()
+        call_kwargs = MockCLI.call_args[1]
+        assert call_kwargs["session_id"] == "sess-abc"
+
+    @pytest.mark.asyncio
+    async def test_stream_passes_resume(self, sample_stream_events):
+        """POST /stream with resume should forward it to StreamCLI."""
+        from stream_claude.server import app
+
+        with patch("stream_claude.server.StreamCLI") as MockCLI:
+            instance = MockCLI.return_value
+            instance.stream.return_value = iter(sample_stream_events)
+
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response = await client.post(
+                    "/stream",
+                    json={"prompt": "Hello", "resume": "sess-xyz"},
+                )
+
+        MockCLI.assert_called_once()
+        call_kwargs = MockCLI.call_args[1]
+        assert call_kwargs["resume"] == "sess-xyz"
+
+    @pytest.mark.asyncio
+    async def test_stream_passes_continue_conversation(self, sample_stream_events):
+        """POST /stream with continue_conversation should forward it to StreamCLI."""
+        from stream_claude.server import app
+
+        with patch("stream_claude.server.StreamCLI") as MockCLI:
+            instance = MockCLI.return_value
+            instance.stream.return_value = iter(sample_stream_events)
+
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response = await client.post(
+                    "/stream",
+                    json={"prompt": "Hello", "continue_conversation": True},
+                )
+
+        MockCLI.assert_called_once()
+        call_kwargs = MockCLI.call_args[1]
+        assert call_kwargs["continue_conversation"] is True
+
+    @pytest.mark.asyncio
+    async def test_ask_response_includes_session_id(self):
+        """POST /ask response should include session_id from StreamResult."""
+        from stream_claude.server import app
+
+        result_with_session = StreamResult(
+            text="Hello!",
+            tokens={"input": 50, "output": 20},
+            cost_usd=0.001,
+            tools_used=[],
+            duration_seconds=0.5,
+            exit_code=0,
+            num_turns=1,
+            model_usage={},
+            session_id="sess-123",
+        )
+
+        with patch("stream_claude.server.StreamCLI") as MockCLI:
+            instance = MockCLI.return_value
+            instance.ask.return_value = result_with_session
+
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response = await client.post(
+                    "/ask", json={"prompt": "Hello"}
+                )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["session_id"] == "sess-123"
+
+
 # ---------------------------------------------------------------------------
 # SSE parsing helper
 # ---------------------------------------------------------------------------

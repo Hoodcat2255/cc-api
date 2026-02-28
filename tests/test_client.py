@@ -236,6 +236,181 @@ class TestCostTrackerProperty:
         assert isinstance(cli.cost_tracker, CostTracker)
 
 
+class TestSessionParameters:
+    """Tests for session_id, resume, and continue_conversation parameters."""
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    def test_session_id_in_command(self, mock_which):
+        """session_id should add --session-id flag to command."""
+        cli = StreamCLI(session_id="sess-abc")
+        cmd = cli._build_command("Hello")
+        idx = cmd.index("--session-id")
+        assert cmd[idx + 1] == "sess-abc"
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    def test_resume_with_session_id_string(self, mock_which):
+        """resume with a string value should add --resume <session-id>."""
+        cli = StreamCLI(resume="sess-abc")
+        cmd = cli._build_command("Hello")
+        idx = cmd.index("--resume")
+        assert cmd[idx + 1] == "sess-abc"
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    def test_resume_true_flag(self, mock_which):
+        """resume=True should add bare --resume without a value."""
+        cli = StreamCLI(resume=True)
+        cmd = cli._build_command("Hello")
+        assert "--resume" in cmd
+        # --resume should be a bare flag, not followed by "True"
+        idx = cmd.index("--resume")
+        if idx + 1 < len(cmd):
+            assert cmd[idx + 1] != "True"
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    def test_continue_conversation_flag(self, mock_which):
+        """continue_conversation=True should add --continue flag."""
+        cli = StreamCLI(continue_conversation=True)
+        cmd = cli._build_command("Hello")
+        assert "--continue" in cmd
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    def test_resume_disables_no_session_persistence(self, mock_which):
+        """When resume is set, --no-session-persistence should be omitted."""
+        cli = StreamCLI(resume="sess-abc")
+        cmd = cli._build_command("Hello")
+        assert "--no-session-persistence" not in cmd
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    def test_continue_disables_no_session_persistence(self, mock_which):
+        """When continue_conversation=True, --no-session-persistence should be omitted."""
+        cli = StreamCLI(continue_conversation=True)
+        cmd = cli._build_command("Hello")
+        assert "--no-session-persistence" not in cmd
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    def test_session_id_alone_keeps_no_session_persistence(self, mock_which):
+        """session_id alone should not disable --no-session-persistence."""
+        cli = StreamCLI(session_id="sess-abc")
+        cmd = cli._build_command("Hello")
+        assert "--no-session-persistence" in cmd
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    def test_no_session_params_by_default(self, mock_which):
+        """Default StreamCLI should not include session/resume/continue flags."""
+        cli = StreamCLI()
+        cmd = cli._build_command("Hello")
+        assert "--session-id" not in cmd
+        assert "--resume" not in cmd
+        assert "--continue" not in cmd
+
+
+class TestSessionPerCallAndResult:
+    """Tests for per-call session overrides and StreamResult.session_id."""
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    @patch("subprocess.Popen")
+    def test_stream_per_call_resume_override(self, mock_popen_cls, mock_which):
+        """Per-call resume= kwarg should add --resume to the command."""
+        events = [
+            {"type": "system", "session_id": "s1", "model": "sonnet"},
+            {"type": "result", "usage": {"input_tokens": 0, "output_tokens": 0}},
+        ]
+        mock_proc = _make_mock_popen(_ndjson_bytes(events))
+        mock_popen_cls.return_value = mock_proc
+
+        cli = StreamCLI(retry=False)
+        list(cli.stream("Hello", resume="sess-xyz"))
+
+        called_cmd = mock_popen_cls.call_args[0][0]
+        assert "--resume" in called_cmd
+        assert "sess-xyz" in called_cmd
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    @patch("subprocess.Popen")
+    def test_stream_per_call_continue_override(self, mock_popen_cls, mock_which):
+        """Per-call continue_conversation=True should add --continue to the command."""
+        events = [
+            {"type": "system", "session_id": "s1", "model": "sonnet"},
+            {"type": "result", "usage": {"input_tokens": 0, "output_tokens": 0}},
+        ]
+        mock_proc = _make_mock_popen(_ndjson_bytes(events))
+        mock_popen_cls.return_value = mock_proc
+
+        cli = StreamCLI(retry=False)
+        list(cli.stream("Hello", continue_conversation=True))
+
+        called_cmd = mock_popen_cls.call_args[0][0]
+        assert "--continue" in called_cmd
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    @patch("subprocess.Popen")
+    def test_stream_per_call_session_id_override(self, mock_popen_cls, mock_which):
+        """Per-call session_id= should override instance-level session_id."""
+        events = [
+            {"type": "system", "session_id": "s1", "model": "sonnet"},
+            {"type": "result", "usage": {"input_tokens": 0, "output_tokens": 0}},
+        ]
+        mock_proc = _make_mock_popen(_ndjson_bytes(events))
+        mock_popen_cls.return_value = mock_proc
+
+        cli = StreamCLI(session_id="default-session", retry=False)
+        list(cli.stream("Hello", session_id="override-session"))
+
+        called_cmd = mock_popen_cls.call_args[0][0]
+        idx = called_cmd.index("--session-id")
+        assert called_cmd[idx + 1] == "override-session"
+        assert "default-session" not in called_cmd
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    @patch("subprocess.Popen")
+    def test_ask_returns_session_id_from_system_event(
+        self, mock_popen_cls, mock_which
+    ):
+        """ask() should extract session_id from the system event into StreamResult."""
+        events = [
+            {"type": "system", "session_id": "sess-from-stream", "model": "sonnet"},
+            {
+                "type": "assistant",
+                "message": {"content": [{"type": "text", "text": "Hi"}]},
+            },
+            {
+                "type": "result",
+                "total_cost_usd": 0.01,
+                "usage": {"input_tokens": 100, "output_tokens": 50},
+                "duration_ms": 1000,
+                "num_turns": 1,
+            },
+        ]
+        mock_proc = _make_mock_popen(_ndjson_bytes(events))
+        mock_popen_cls.return_value = mock_proc
+
+        cli = StreamCLI(retry=False)
+        result = cli.ask("Hello")
+        assert result.session_id == "sess-from-stream"
+
+    @patch("shutil.which", return_value="/usr/local/bin/claude")
+    @patch("subprocess.Popen")
+    def test_ask_returns_empty_session_id_when_no_system_event(
+        self, mock_popen_cls, mock_which
+    ):
+        """ask() should return empty session_id when no system event is present."""
+        events = [
+            {
+                "type": "result",
+                "total_cost_usd": 0.01,
+                "usage": {"input_tokens": 100, "output_tokens": 50},
+                "duration_ms": 1000,
+                "num_turns": 1,
+            },
+        ]
+        mock_proc = _make_mock_popen(_ndjson_bytes(events))
+        mock_popen_cls.return_value = mock_proc
+
+        cli = StreamCLI(retry=False)
+        result = cli.ask("Hello")
+        assert result.session_id == ""
+
+
 class TestClassifyStderrError:
     """StreamCLI._classify_stderr_error tests."""
 

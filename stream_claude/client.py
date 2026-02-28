@@ -13,7 +13,7 @@ from typing import Any
 
 from stream_claude.cost import CostTracker
 from stream_claude.errors import CLINotFoundError, ProcessError
-from stream_claude.events import DoneEvent, StreamEvent, StreamResult, TextEvent
+from stream_claude.events import DoneEvent, StreamEvent, StreamResult, SystemEvent, TextEvent
 from stream_claude.parser import NDJSONParser
 from stream_claude.retry import RetryPolicy
 from stream_claude.router import EventRouter
@@ -48,6 +48,9 @@ class StreamCLI:
         retry: Whether to enable automatic retries (default True).
         max_retries: Maximum number of API retries (default 3).
         session_budget_usd: Optional session-level budget limit in USD.
+        session_id: Specific session ID to use.
+        resume: Session to resume (string for session_id, True for latest).
+        continue_conversation: Whether to continue the most recent conversation.
     """
 
     def __init__(
@@ -69,6 +72,9 @@ class StreamCLI:
         retry: bool = True,
         max_retries: int = 3,
         session_budget_usd: float | None = None,
+        session_id: str | None = None,
+        resume: str | bool | None = None,
+        continue_conversation: bool = False,
     ) -> None:
         self.model = model
         self.system_prompt = system_prompt
@@ -85,6 +91,9 @@ class StreamCLI:
         self.first_event_timeout = first_event_timeout
         self.retry_enabled = retry
         self.max_retries = max_retries
+        self.session_id = session_id
+        self.resume = resume
+        self.continue_conversation = continue_conversation
         self._cost_tracker = CostTracker(
             model=model or "sonnet",
             session_budget_usd=session_budget_usd,
@@ -138,6 +147,15 @@ class StreamCLI:
         no_session = kwargs.get(
             "no_session_persistence", self.no_session_persistence
         )
+        session_id = kwargs.get("session_id", self.session_id)
+        resume = kwargs.get("resume", self.resume)
+        continue_conversation = kwargs.get(
+            "continue_conversation", self.continue_conversation
+        )
+
+        # Auto-disable no_session_persistence when resume or continue is active
+        if resume or continue_conversation:
+            no_session = False
 
         if model:
             cmd.extend(["--model", model])
@@ -153,6 +171,14 @@ class StreamCLI:
             cmd.extend(["--effort", effort])
         if include_partial:
             cmd.append("--include-partial-messages")
+        if session_id:
+            cmd.extend(["--session-id", session_id])
+        if isinstance(resume, str):
+            cmd.extend(["--resume", resume])
+        elif resume is True:
+            cmd.append("--resume")
+        if continue_conversation:
+            cmd.append("--continue")
         if no_session:
             cmd.append("--no-session-persistence")
 
@@ -410,6 +436,7 @@ class StreamCLI:
         num_turns: int = 0
         tokens: dict = {}
         model_usage: dict = {}
+        session_id: str = ""
 
         cmd = self._build_command(prompt, **kwargs)
         process = self._spawn_process(cmd, kwargs.get("cwd"))
@@ -417,7 +444,9 @@ class StreamCLI:
         try:
             for obj in self._read_stream(process):
                 event = router.route(obj)
-                if event is not None and hasattr(event, "cost_usd"):
+                if event is not None:
+                    if isinstance(event, SystemEvent):
+                        session_id = event.session_id
                     if isinstance(event, DoneEvent):
                         cost_usd = event.cost_usd
                         duration_seconds = event.duration_seconds
@@ -439,6 +468,7 @@ class StreamCLI:
             exit_code=process.returncode,
             num_turns=num_turns,
             model_usage=model_usage,
+            session_id=session_id,
         )
 
     @property
