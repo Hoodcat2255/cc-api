@@ -7,7 +7,7 @@ import sys
 import time
 from typing import IO, Any
 
-from stream_claude.events import (
+from cc_api.events import (
     DoneEvent,
     ErrorEvent,
     StreamEvent,

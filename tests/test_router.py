@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from stream_claude.events import (
+from cc_api.events import (
     DoneEvent,
     ErrorEvent,
     StreamEvent,
@@ -13,7 +13,7 @@ from stream_claude.events import (
     ToolResultEvent,
     ToolUseEvent,
 )
-from stream_claude.router import EventRouter
+from cc_api.router import EventRouter
 
 
 class TestRouteHappyPath:

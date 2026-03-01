@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from unittest.mock import patch
 
-from stream_claude.events import (
+from cc_api.events import (
     DoneEvent,
     ErrorEvent,
     StreamEvent,

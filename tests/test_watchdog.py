@@ -8,8 +8,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from stream_claude.errors import TimeoutError
-from stream_claude.watchdog import ProcessWatchdog
+from cc_api.errors import TimeoutError
+from cc_api.watchdog import ProcessWatchdog
 
 
 def _make_mock_process(poll_return=None, pid=12345):

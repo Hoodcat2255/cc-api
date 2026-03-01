@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from stream_claude.cost import CostTracker, PRICING, SessionUsage, UsageRecord
+from cc_api.cost import CostTracker, PRICING, SessionUsage, UsageRecord
 
 
 class TestCostTrackerHappyPath:

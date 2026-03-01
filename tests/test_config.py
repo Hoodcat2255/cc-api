@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-from stream_claude.config import ConfigManager, Config, _GLOBAL_CONFIG_FILE
+from cc_api.config import ConfigManager, Config, _GLOBAL_CONFIG_FILE
 
 
 class TestResolveHappyPath:
@@ -17,11 +17,11 @@ class TestResolveHappyPath:
     def test_defaults_only(self, tmp_path, monkeypatch):
         """Resolve with no files, no env, no overrides returns defaults."""
         # Point to a dir without any config files
-        monkeypatch.delenv("STREAM_CLAUDE_MODEL", raising=False)
-        monkeypatch.delenv("STREAM_CLAUDE_BUDGET", raising=False)
-        monkeypatch.delenv("STREAM_CLAUDE_TIMEOUT", raising=False)
-        monkeypatch.delenv("STREAM_CLAUDE_TOOLS", raising=False)
-        monkeypatch.delenv("STREAM_CLAUDE_FORMAT", raising=False)
+        monkeypatch.delenv("CC_API_MODEL", raising=False)
+        monkeypatch.delenv("CC_API_BUDGET", raising=False)
+        monkeypatch.delenv("CC_API_TIMEOUT", raising=False)
+        monkeypatch.delenv("CC_API_TOOLS", raising=False)
+        monkeypatch.delenv("CC_API_FORMAT", raising=False)
 
         with patch.object(
             ConfigManager, "_load_global_config", return_value={}
@@ -37,7 +37,7 @@ class TestResolveHappyPath:
 
     def test_cli_overrides_take_highest_priority(self, tmp_path, monkeypatch):
         """CLI flag overrides beat everything else."""
-        monkeypatch.setenv("STREAM_CLAUDE_MODEL", "haiku")
+        monkeypatch.setenv("CC_API_MODEL", "haiku")
 
         with patch.object(
             ConfigManager, "_load_global_config", return_value={"model": "opus"}
@@ -49,10 +49,10 @@ class TestResolveHappyPath:
 
     def test_env_vars(self, tmp_path, monkeypatch):
         """Environment variables are picked up."""
-        monkeypatch.setenv("STREAM_CLAUDE_MODEL", "opus")
-        monkeypatch.setenv("STREAM_CLAUDE_BUDGET", "5.0")
-        monkeypatch.setenv("STREAM_CLAUDE_TIMEOUT", "600")
-        monkeypatch.setenv("STREAM_CLAUDE_TOOLS", "Read,Write,Grep")
+        monkeypatch.setenv("CC_API_MODEL", "opus")
+        monkeypatch.setenv("CC_API_BUDGET", "5.0")
+        monkeypatch.setenv("CC_API_TIMEOUT", "600")
+        monkeypatch.setenv("CC_API_TOOLS", "Read,Write,Grep")
 
         with patch.object(
             ConfigManager, "_load_global_config", return_value={}
@@ -66,9 +66,9 @@ class TestResolveHappyPath:
         assert config.allowed_tools == ["Read", "Write", "Grep"]
 
     def test_project_config_file(self, tmp_path, monkeypatch):
-        """Project .stream-claude.json is loaded."""
-        monkeypatch.delenv("STREAM_CLAUDE_MODEL", raising=False)
-        project_config = tmp_path / ".stream-claude.json"
+        """Project .cc-api.json is loaded."""
+        monkeypatch.delenv("CC_API_MODEL", raising=False)
+        project_config = tmp_path / ".cc-api.json"
         project_config.write_text(json.dumps({"model": "haiku", "format": "events"}))
 
         with patch.object(
@@ -82,7 +82,7 @@ class TestResolveHappyPath:
 
     def test_global_config_file(self, tmp_path, monkeypatch):
         """Global config file is loaded."""
-        monkeypatch.delenv("STREAM_CLAUDE_MODEL", raising=False)
+        monkeypatch.delenv("CC_API_MODEL", raising=False)
         global_data = {"model": "opus", "no_color": True}
 
         with patch.object(
@@ -96,10 +96,10 @@ class TestResolveHappyPath:
 
     def test_priority_order(self, tmp_path, monkeypatch):
         """Priority: CLI > env > project > global > defaults."""
-        monkeypatch.setenv("STREAM_CLAUDE_MODEL", "env-model")
-        monkeypatch.setenv("STREAM_CLAUDE_FORMAT", "json")
+        monkeypatch.setenv("CC_API_MODEL", "env-model")
+        monkeypatch.setenv("CC_API_FORMAT", "json")
 
-        project_config = tmp_path / ".stream-claude.json"
+        project_config = tmp_path / ".cc-api.json"
         project_config.write_text(json.dumps({
             "model": "project-model",
             "format": "events",
@@ -135,7 +135,7 @@ class TestResolveEdgeCases:
 
     def test_env_var_budget_as_float(self, tmp_path, monkeypatch):
         """Budget env var is converted to float."""
-        monkeypatch.setenv("STREAM_CLAUDE_BUDGET", "2.5")
+        monkeypatch.setenv("CC_API_BUDGET", "2.5")
         with patch.object(ConfigManager, "_load_global_config", return_value={}):
             mgr = ConfigManager(cwd=str(tmp_path))
             config = mgr.resolve()
@@ -143,7 +143,7 @@ class TestResolveEdgeCases:
 
     def test_env_var_timeout_as_float(self, tmp_path, monkeypatch):
         """Timeout env var is converted to float."""
-        monkeypatch.setenv("STREAM_CLAUDE_TIMEOUT", "120.5")
+        monkeypatch.setenv("CC_API_TIMEOUT", "120.5")
         with patch.object(ConfigManager, "_load_global_config", return_value={}):
             mgr = ConfigManager(cwd=str(tmp_path))
             config = mgr.resolve()
@@ -151,7 +151,7 @@ class TestResolveEdgeCases:
 
     def test_env_var_tools_comma_separated(self, tmp_path, monkeypatch):
         """Tools env var is split on commas."""
-        monkeypatch.setenv("STREAM_CLAUDE_TOOLS", "Read, Write , Grep")
+        monkeypatch.setenv("CC_API_TOOLS", "Read, Write , Grep")
         with patch.object(ConfigManager, "_load_global_config", return_value={}):
             mgr = ConfigManager(cwd=str(tmp_path))
             config = mgr.resolve()
@@ -159,7 +159,7 @@ class TestResolveEdgeCases:
 
     def test_invalid_env_var_budget_ignored(self, tmp_path, monkeypatch):
         """Non-numeric budget env var is ignored."""
-        monkeypatch.setenv("STREAM_CLAUDE_BUDGET", "not-a-number")
+        monkeypatch.setenv("CC_API_BUDGET", "not-a-number")
         with patch.object(ConfigManager, "_load_global_config", return_value={}):
             mgr = ConfigManager(cwd=str(tmp_path))
             config = mgr.resolve()
@@ -167,8 +167,8 @@ class TestResolveEdgeCases:
 
     def test_nonexistent_config_files_silently_skipped(self, tmp_path, monkeypatch):
         """Missing config files are silently skipped."""
-        monkeypatch.delenv("STREAM_CLAUDE_MODEL", raising=False)
-        # No .stream-claude.json exists in tmp_path
+        monkeypatch.delenv("CC_API_MODEL", raising=False)
+        # No .cc-api.json exists in tmp_path
         with patch.object(ConfigManager, "_load_global_config", return_value={}):
             mgr = ConfigManager(cwd=str(tmp_path))
             config = mgr.resolve()
@@ -177,8 +177,8 @@ class TestResolveEdgeCases:
 
     def test_malformed_json_config_file_skipped(self, tmp_path, monkeypatch):
         """Malformed JSON config file is skipped with a warning."""
-        monkeypatch.delenv("STREAM_CLAUDE_MODEL", raising=False)
-        bad_config = tmp_path / ".stream-claude.json"
+        monkeypatch.delenv("CC_API_MODEL", raising=False)
+        bad_config = tmp_path / ".cc-api.json"
         bad_config.write_text("{invalid json content!!!")
 
         with patch.object(ConfigManager, "_load_global_config", return_value={}):
@@ -189,7 +189,7 @@ class TestResolveEdgeCases:
 
     def test_allowed_tools_as_string_in_config(self, tmp_path, monkeypatch):
         """allowed_tools as comma-separated string in config dict gets converted to list."""
-        monkeypatch.delenv("STREAM_CLAUDE_TOOLS", raising=False)
+        monkeypatch.delenv("CC_API_TOOLS", raising=False)
         with patch.object(ConfigManager, "_load_global_config", return_value={}):
             mgr = ConfigManager(cwd=str(tmp_path))
             config = mgr.resolve(allowed_tools="Read, Write, Grep")
@@ -198,7 +198,7 @@ class TestResolveEdgeCases:
 
     def test_allowed_tools_as_list_in_config(self, tmp_path, monkeypatch):
         """allowed_tools as list passes through correctly."""
-        monkeypatch.delenv("STREAM_CLAUDE_TOOLS", raising=False)
+        monkeypatch.delenv("CC_API_TOOLS", raising=False)
         with patch.object(ConfigManager, "_load_global_config", return_value={}):
             mgr = ConfigManager(cwd=str(tmp_path))
             config = mgr.resolve(allowed_tools=["Read", "Write"])

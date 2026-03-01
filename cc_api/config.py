@@ -12,7 +12,7 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 # Environment variable prefix
-_ENV_PREFIX = "STREAM_CLAUDE_"
+_ENV_PREFIX = "CC_API_"
 
 # Default configuration values
 _DEFAULTS: dict[str, Any] = {
@@ -45,13 +45,13 @@ _ENV_MAP: dict[str, str] = {
 
 # Project config file names (checked in order)
 _PROJECT_CONFIG_NAMES = [
-    ".stream-claude.json",
-    ".stream-claude.yaml",
-    ".stream-claude.yml",
+    ".cc-api.json",
+    ".cc-api.yaml",
+    ".cc-api.yml",
 ]
 
 # Global config path
-_GLOBAL_CONFIG_DIR = Path.home() / ".config" / "stream-claude"
+_GLOBAL_CONFIG_DIR = Path.home() / ".config" / "cc-api"
 _GLOBAL_CONFIG_FILE = _GLOBAL_CONFIG_DIR / "config.json"
 
 
@@ -79,8 +79,8 @@ class ConfigManager:
     Priority (highest to lowest):
     1. CLI flags (explicit kwargs)
     2. Environment variables
-    3. Project config file (.stream-claude.json in cwd or parents)
-    4. Global config file (~/.config/stream-claude/config.json)
+    3. Project config file (.cc-api.json in cwd or parents)
+    4. Global config file (~/.config/cc-api/config.json)
     5. Defaults
     """
 
@@ -117,7 +117,7 @@ class ConfigManager:
         return self._dict_to_config(merged)
 
     def _load_global_config(self) -> dict[str, Any]:
-        """Load global config from ~/.config/stream-claude/config.json."""
+        """Load global config from ~/.config/cc-api/config.json."""
         if not _GLOBAL_CONFIG_FILE.exists():
             return {}
         try:

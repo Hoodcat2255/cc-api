@@ -11,13 +11,13 @@ import time
 from collections.abc import AsyncGenerator, Generator
 from typing import Any
 
-from stream_claude.cost import CostTracker
-from stream_claude.errors import CLINotFoundError, ProcessError
-from stream_claude.events import DoneEvent, StreamEvent, StreamResult, SystemEvent, TextEvent
-from stream_claude.parser import NDJSONParser
-from stream_claude.retry import RetryPolicy
-from stream_claude.router import EventRouter
-from stream_claude.watchdog import ProcessWatchdog
+from cc_api.cost import CostTracker
+from cc_api.errors import CLINotFoundError, ProcessError
+from cc_api.events import DoneEvent, StreamEvent, StreamResult, SystemEvent, TextEvent
+from cc_api.parser import NDJSONParser
+from cc_api.retry import RetryPolicy
+from cc_api.router import EventRouter
+from cc_api.watchdog import ProcessWatchdog
 
 logger = logging.getLogger(__name__)
 
@@ -250,7 +250,7 @@ class StreamCLI:
         Returns:
             Appropriate error instance.
         """
-        from stream_claude.errors import AuthenticationError
+        from cc_api.errors import AuthenticationError
 
         stderr_lower = stderr.lower()
         if "auth" in stderr_lower or "login" in stderr_lower or "unauthorized" in stderr_lower:
@@ -496,7 +496,7 @@ class StreamCLI:
             CLINotFoundError: If Claude CLI is not installed.
             ProcessError: If the process exits with an error.
         """
-        from stream_claude.parser import NDJSONParser
+        from cc_api.parser import NDJSONParser
 
         cmd = self._build_command(prompt, **kwargs)
         cwd = kwargs.get("cwd", self.cwd)

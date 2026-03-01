@@ -1,7 +1,7 @@
-"""stream-claude: Python wrapper for Claude Code CLI streaming."""
+"""cc-api: Python wrapper for Claude Code CLI streaming."""
 
-from stream_claude.client import StreamCLI
-from stream_claude.events import (
+from cc_api.client import StreamCLI
+from cc_api.events import (
     StreamEvent,
     SystemEvent,
     TextEvent,
@@ -11,7 +11,7 @@ from stream_claude.events import (
     DoneEvent,
     StreamResult,
 )
-from stream_claude.errors import (
+from cc_api.errors import (
     StreamError,
     CLINotFoundError,
     ProcessError,

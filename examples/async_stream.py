@@ -14,7 +14,7 @@ Demonstrates:
 import asyncio
 import sys
 
-from stream_claude import (
+from cc_api import (
     CLINotFoundError,
     DoneEvent,
     ProcessError,

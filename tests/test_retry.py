@@ -6,7 +6,7 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
-from stream_claude.errors import (
+from cc_api.errors import (
     AuthenticationError,
     BudgetExceededError,
     CLINotFoundError,
@@ -14,7 +14,7 @@ from stream_claude.errors import (
     RetryExhaustedError,
     StreamError,
 )
-from stream_claude.retry import RetryPolicy
+from cc_api.retry import RetryPolicy
 
 
 class TestShouldRetryHappyPath:
@@ -89,14 +89,14 @@ class TestGetDelay:
 class TestExecute:
     """RetryPolicy.execute tests."""
 
-    @patch("stream_claude.retry.time.sleep")
+    @patch("cc_api.retry.time.sleep")
     def test_returns_result_on_success(self, mock_sleep):
         policy = RetryPolicy()
         result = policy.execute(lambda: 42)
         assert result == 42
         mock_sleep.assert_not_called()
 
-    @patch("stream_claude.retry.time.sleep")
+    @patch("cc_api.retry.time.sleep")
     def test_retries_then_succeeds(self, mock_sleep):
         policy = RetryPolicy(max_process_retries=3)
         call_count = 0
@@ -113,7 +113,7 @@ class TestExecute:
         assert call_count == 3
         assert mock_sleep.call_count == 2
 
-    @patch("stream_claude.retry.time.sleep")
+    @patch("cc_api.retry.time.sleep")
     def test_non_retryable_error_raises_immediately(self, mock_sleep):
         """CLINotFoundError is never retried."""
         policy = RetryPolicy()
@@ -125,7 +125,7 @@ class TestExecute:
             policy.execute(cli_not_found)
         mock_sleep.assert_not_called()
 
-    @patch("stream_claude.retry.time.sleep")
+    @patch("cc_api.retry.time.sleep")
     def test_budget_exceeded_raises_immediately(self, mock_sleep):
         """BudgetExceededError is never retried."""
         policy = RetryPolicy()
@@ -137,7 +137,7 @@ class TestExecute:
             policy.execute(budget_fail)
         mock_sleep.assert_not_called()
 
-    @patch("stream_claude.retry.time.sleep")
+    @patch("cc_api.retry.time.sleep")
     def test_exhausts_all_retries_raises_retry_exhausted(self, mock_sleep):
         """When all retries are used up, RetryExhaustedError is raised.
 
@@ -162,7 +162,7 @@ class TestExecute:
 class TestExecuteGenerator:
     """RetryPolicy.execute_generator tests."""
 
-    @patch("stream_claude.retry.time.sleep")
+    @patch("cc_api.retry.time.sleep")
     def test_yields_all_values_on_success(self, mock_sleep):
         policy = RetryPolicy()
 
@@ -175,7 +175,7 @@ class TestExecuteGenerator:
         assert result == [1, 2, 3]
         mock_sleep.assert_not_called()
 
-    @patch("stream_claude.retry.time.sleep")
+    @patch("cc_api.retry.time.sleep")
     def test_restarts_generator_on_retry(self, mock_sleep):
         policy = RetryPolicy(max_process_retries=3)
         call_count = 0
@@ -194,7 +194,7 @@ class TestExecuteGenerator:
         assert result == ["a", "a", "b"]
         assert call_count == 2
 
-    @patch("stream_claude.retry.time.sleep")
+    @patch("cc_api.retry.time.sleep")
     def test_exhausts_all_retries_raises(self, mock_sleep):
         """When generator always fails, either RetryExhaustedError or the
         underlying ProcessError is raised."""

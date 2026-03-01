@@ -20,17 +20,17 @@
 - 도구 입력과 결과를 선택적으로 표시할 수 있다.
 
 ### FR-5: stdin 파이프 지원
-- 파이프 입력(`cat file | stream-claude "분석해줘"`)을 프롬프트에 결합한다.
+- 파이프 입력(`cat file | cc-api "분석해줘"`)을 프롬프트에 결합한다.
 
 ### FR-6: CLI 래퍼 도구
-- `stream-claude` 명령으로 터미널에서 직접 실행할 수 있는 CLI를 제공한다.
+- `cc-api` 명령으로 터미널에서 직접 실행할 수 있는 CLI를 제공한다.
 
 ### FR-7: 프로그래밍 API
 - Python 패키지로 임포트하여 `StreamCLI` 클래스를 사용할 수 있다.
 - 동기(`stream()`, `stream_text()`, `ask()`) 및 비동기(`astream()`) API를 제공한다.
 
 ### FR-8: 설정 파일 지원
-- 프로젝트 레벨(`.stream-claude.json`)과 글로벌 레벨(`~/.config/stream-claude/config.json`) 설정 파일을 지원한다.
+- 프로젝트 레벨(`.cc-api.json`)과 글로벌 레벨(`~/.config/cc-api/config.json`) 설정 파일을 지원한다.
 - 환경변수로 설정을 오버라이드할 수 있다.
 
 ## 비기능 요구사항

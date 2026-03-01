@@ -19,9 +19,9 @@ CLI 래퍼 패턴 + 이벤트 스트림 파이프라인
 ## 프로젝트 구조
 
 ```
-stream-claude/
+cc-api/
 ├── pyproject.toml
-├── stream_claude/
+├── cc_api/
 │   ├── __init__.py          # 패키지 공개 API
 │   ├── client.py            # StreamCLI 핵심 클래스
 │   ├── parser.py            # NDJSONParser (줄 단위 파싱, 버퍼링)

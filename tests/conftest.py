@@ -1,4 +1,4 @@
-"""Common test fixtures for stream-claude test suite."""
+"""Common test fixtures for cc-api test suite."""
 
 from __future__ import annotations
 
@@ -192,9 +192,9 @@ def tmp_config_dir(tmp_path):
 
     Returns a dict with paths:
       - global_config: path to the global config.json
-      - project_dir: path to a project directory (can place .stream-claude.json in it)
+      - project_dir: path to a project directory (can place .cc-api.json in it)
     """
-    global_dir = tmp_path / ".config" / "stream-claude"
+    global_dir = tmp_path / ".config" / "cc-api"
     global_dir.mkdir(parents=True)
     global_config = global_dir / "config.json"
 

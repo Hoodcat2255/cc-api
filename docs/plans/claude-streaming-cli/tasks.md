@@ -3,8 +3,8 @@
 ## Phase 1: 핵심 스트리밍 (1-2일)
 
 ### T1.1 프로젝트 초기화 [S]
-- pyproject.toml 생성 (이름: stream-claude, Python 3.10+)
-- 패키지 디렉토리 구조 생성 (stream_claude/, tests/, examples/)
+- pyproject.toml 생성 (이름: cc-api, Python 3.10+)
+- 패키지 디렉토리 구조 생성 (cc_api/, tests/, examples/)
 - __init__.py에서 공개 API 정의
 - 의존: 없음
 
@@ -54,7 +54,7 @@
 ### T2.4 ConfigManager 구현 [M]
 - config.py에 ConfigManager 클래스 구현
 - 설정 우선순위: CLI 플래그 > 환경변수 > 프로젝트 설정 파일 > 글로벌 설정 > 기본값
-- 환경변수 매핑 (STREAM_CLAUDE_MODEL, STREAM_CLAUDE_BUDGET 등)
+- 환경변수 매핑 (CC_API_MODEL, CC_API_BUDGET 등)
 - JSON/YAML 설정 파일 로딩
 - 의존: 없음
 
@@ -108,7 +108,7 @@
 ### T4.1 CLI 엔트리포인트 [M]
 - cli.py에 click 기반 CLI 구현
 - 인자: prompt (positional), --model, --system, --budget, --tools, --format, --timeout, --cwd
-- 엔트리포인트: pyproject.toml의 [project.scripts]에 stream-claude = "stream_claude.cli:main"
+- 엔트리포인트: pyproject.toml의 [project.scripts]에 cc-api = "cc_api.cli:main"
 - 의존: Phase 1-3 전체
 
 ### T4.2 stdin 파이프 지원 [S]

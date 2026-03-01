@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from stream_claude.parser import NDJSONParser
+from cc_api.parser import NDJSONParser
 
 
 class TestParseLineHappyPath:

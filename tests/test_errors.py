@@ -1,8 +1,8 @@
-"""Tests for stream-claude error types."""
+"""Tests for cc-api error types."""
 
 from __future__ import annotations
 
-from stream_claude.errors import (
+from cc_api.errors import (
     AuthenticationError,
     BudgetExceededError,
     CLINotFoundError,

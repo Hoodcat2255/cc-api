@@ -9,14 +9,14 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from stream_claude.client import StreamCLI
-from stream_claude.cost import CostTracker
-from stream_claude.errors import (
+from cc_api.client import StreamCLI
+from cc_api.cost import CostTracker
+from cc_api.errors import (
     AuthenticationError,
     CLINotFoundError,
     ProcessError,
 )
-from stream_claude.events import (
+from cc_api.events import (
     DoneEvent,
     StreamEvent,
     StreamResult,
@@ -146,7 +146,7 @@ class TestStream:
 
     @patch("shutil.which", return_value="/usr/local/bin/claude")
     @patch("subprocess.Popen")
-    @patch("stream_claude.retry.time.sleep")
+    @patch("cc_api.retry.time.sleep")
     def test_stream_with_retry(self, mock_sleep, mock_popen_cls, mock_which):
         """When first call fails and second succeeds, stream retries."""
         # First process: exits with error
