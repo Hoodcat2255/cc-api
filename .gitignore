@@ -30,3 +30,5 @@ build/
 
 # Output
 raw-output.jsonl
+# hoodcat-harness
+.claude/
