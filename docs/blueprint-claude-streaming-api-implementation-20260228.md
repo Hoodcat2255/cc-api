@@ -657,8 +657,8 @@ class ProcessWatchdog:
 
 ## 출처
 
-- Claude Code CLI 프로그래밍 사용법 조사 결과: /Users/hoodcat/Projects/docs/research-claude-code-cli-programmatic-usage-20260228.md
-- Anthropic API 스트리밍 구현 방법 조사 결과: /Users/hoodcat/Projects/docs/research-anthropic-api-streaming-20260228.md
+- Claude Code CLI 프로그래밍 사용법 조사 결과: `research-claude-code-cli-programmatic-usage-20260228.md`
+- Anthropic API 스트리밍 구현 방법 조사 결과: `research-anthropic-api-streaming-20260228.md`
 - Claude Code 공식 문서: https://code.claude.com/docs/en/overview
 - Claude Code GitHub: https://github.com/anthropics/claude-code
 - Agent SDK 문서: https://docs.claude.com/en/api/agent-sdk/overview

@@ -30,5 +30,11 @@ build/
 
 # Output
 raw-output.jsonl
+
+# Environment variables
+.env
+.env.*
+.env.local
+
 # hoodcat-harness
 .claude/
