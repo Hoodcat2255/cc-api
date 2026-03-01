@@ -14,7 +14,7 @@ Demonstrates:
 
 import sys
 
-from stream_claude import (
+from cc_api import (
     BudgetExceededError,
     CLINotFoundError,
     ProcessError,

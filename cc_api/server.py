@@ -1,4 +1,4 @@
-"""FastAPI server for stream-claude HTTP API."""
+"""FastAPI server for cc-api HTTP API."""
 
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from stream_claude import __version__
-from stream_claude.client import StreamCLI
-from stream_claude.errors import CLINotFoundError, StreamError
-from stream_claude.events import (
+from cc_api import __version__
+from cc_api.client import StreamCLI
+from cc_api.errors import CLINotFoundError, StreamError
+from cc_api.events import (
     DoneEvent,
     ErrorEvent,
     SystemEvent,
@@ -27,7 +27,7 @@ from stream_claude.events import (
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="stream-claude",
+    title="cc-api",
     description="HTTP API for Claude Code CLI streaming",
     version=__version__,
 )

@@ -1,4 +1,4 @@
-"""CLI entrypoint for stream-claude."""
+"""CLI entrypoint for cc-api."""
 
 from __future__ import annotations
 
@@ -8,16 +8,16 @@ from typing import Any
 
 import click
 
-from stream_claude.client import StreamCLI
-from stream_claude.config import ConfigManager
-from stream_claude.events import (
+from cc_api.client import StreamCLI
+from cc_api.config import ConfigManager
+from cc_api.events import (
     DoneEvent,
     ErrorEvent,
     StreamEvent,
     TextEvent,
     ToolUseEvent,
 )
-from stream_claude.formatter import OutputFormatter
+from cc_api.formatter import OutputFormatter
 
 
 def _setup_logging(verbose: bool) -> None:
@@ -70,7 +70,7 @@ def _combine_prompt(prompt: str | None, stdin_content: str | None) -> str:
 
 
 @click.command(
-    name="stream-claude",
+    name="cc-api",
     help="Stream responses from Claude Code CLI.",
 )
 @click.argument("prompt", required=False, default=None)
@@ -165,7 +165,7 @@ def _combine_prompt(prompt: str | None, stdin_content: str | None) -> str:
     "--session-id",
     help="Use a specific session ID.",
 )
-@click.version_option(package_name="stream-claude")
+@click.version_option(package_name="cc-api")
 def main(
     prompt: str | None,
     model: str | None,
@@ -189,7 +189,7 @@ def main(
     """Stream responses from Claude Code CLI.
 
     PROMPT is the question or instruction for Claude.
-    You can also pipe input via stdin (e.g., cat file.py | stream-claude "Review this").
+    You can also pipe input via stdin (e.g., cat file.py | cc-api "Review this").
     """
     _setup_logging(verbose)
 

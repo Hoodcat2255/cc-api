@@ -8,8 +8,8 @@ from unittest.mock import MagicMock, patch, PropertyMock
 import pytest
 from click.testing import CliRunner
 
-from stream_claude.cli import main, _read_stdin, _combine_prompt
-from stream_claude.events import StreamResult, TextEvent, DoneEvent
+from cc_api.cli import main, _read_stdin, _combine_prompt
+from cc_api.events import StreamResult, TextEvent, DoneEvent
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def runner():
 class TestCLIHappyPath:
     """CLI happy path tests."""
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_invoke_with_prompt(self, mock_cli_cls, runner):
         mock_cli = MagicMock()
         mock_cli.stream_text.return_value = iter(["Hello world"])
@@ -30,7 +30,7 @@ class TestCLIHappyPath:
         result = runner.invoke(main, ["Hello"])
         assert result.exit_code == 0
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_invoke_with_model_flag(self, mock_cli_cls, runner):
         mock_cli = MagicMock()
         mock_cli.stream_text.return_value = iter(["Hi"])
@@ -39,7 +39,7 @@ class TestCLIHappyPath:
         result = runner.invoke(main, ["--model", "opus", "Hello"])
         assert result.exit_code == 0
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_invoke_with_format_events(self, mock_cli_cls, runner):
         mock_cli = MagicMock()
         mock_cli.stream.return_value = iter([
@@ -63,7 +63,7 @@ class TestCLIEdgeCases:
         result = runner.invoke(main, [])
         assert result.exit_code != 0
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_no_color_flag(self, mock_cli_cls, runner):
         mock_cli = MagicMock()
         mock_cli.stream_text.return_value = iter(["Hi"])
@@ -72,7 +72,7 @@ class TestCLIEdgeCases:
         result = runner.invoke(main, ["--no-color", "Hello"])
         assert result.exit_code == 0
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_verbose_flag(self, mock_cli_cls, runner):
         mock_cli = MagicMock()
         mock_cli.stream_text.return_value = iter(["Hi"])
@@ -81,7 +81,7 @@ class TestCLIEdgeCases:
         result = runner.invoke(main, ["--verbose", "Hello"])
         assert result.exit_code == 0
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_no_retry_flag(self, mock_cli_cls, runner):
         mock_cli = MagicMock()
         mock_cli.stream_text.return_value = iter(["Hi"])
@@ -94,7 +94,7 @@ class TestCLIEdgeCases:
 class TestSessionOptions:
     """Tests for session-related CLI options (--resume, --continue, --session-id)."""
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_resume_option(self, mock_cli_cls, runner):
         """--resume sess-abc should pass resume='sess-abc' to StreamCLI."""
         mock_cli = MagicMock()
@@ -107,7 +107,7 @@ class TestSessionOptions:
         call_kwargs = mock_cli_cls.call_args[1]
         assert call_kwargs["resume"] == "sess-abc"
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_resume_short_flag(self, mock_cli_cls, runner):
         """-r sess-abc should pass resume='sess-abc' to StreamCLI."""
         mock_cli = MagicMock()
@@ -120,7 +120,7 @@ class TestSessionOptions:
         call_kwargs = mock_cli_cls.call_args[1]
         assert call_kwargs["resume"] == "sess-abc"
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_continue_flag(self, mock_cli_cls, runner):
         """--continue should pass continue_conversation=True to StreamCLI."""
         mock_cli = MagicMock()
@@ -133,7 +133,7 @@ class TestSessionOptions:
         call_kwargs = mock_cli_cls.call_args[1]
         assert call_kwargs["continue_conversation"] is True
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_continue_short_flag(self, mock_cli_cls, runner):
         """-c should pass continue_conversation=True to StreamCLI."""
         mock_cli = MagicMock()
@@ -146,7 +146,7 @@ class TestSessionOptions:
         call_kwargs = mock_cli_cls.call_args[1]
         assert call_kwargs["continue_conversation"] is True
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_session_id_option(self, mock_cli_cls, runner):
         """--session-id sess-xyz should pass session_id='sess-xyz' to StreamCLI."""
         mock_cli = MagicMock()
@@ -159,7 +159,7 @@ class TestSessionOptions:
         call_kwargs = mock_cli_cls.call_args[1]
         assert call_kwargs["session_id"] == "sess-xyz"
 
-    @patch("stream_claude.cli.StreamCLI")
+    @patch("cc_api.cli.StreamCLI")
     def test_no_session_options_by_default(self, mock_cli_cls, runner):
         """Without session flags, session_id/resume/continue_conversation should be absent or default."""
         mock_cli = MagicMock()

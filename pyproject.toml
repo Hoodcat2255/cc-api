@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "stream-claude"
+name = "cc-api"
 version = "0.1.0"
 description = "Python wrapper for Claude Code CLI streaming with NDJSON parsing"
 readme = "README.md"
@@ -30,8 +30,8 @@ dev = [
 ]
 
 [project.scripts]
-stream-claude = "stream_claude.cli:main"
-stream-claude-server = "stream_claude.server:main"
+cc-api = "cc_api.cli:main"
+cc-api-server = "cc_api.server:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

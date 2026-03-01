@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-cc-api (stream-claude) - Python wrapper for Claude Code CLI streaming with NDJSON parsing.
+cc-api - Python wrapper for Claude Code CLI streaming with NDJSON parsing.
 
 ## Tech Stack
 
@@ -15,7 +15,7 @@ cc-api (stream-claude) - Python wrapper for Claude Code CLI streaming with NDJSO
 
 ```
 cc-api/
-  stream_claude/     # Main package
+  cc_api/            # Main package
     cli.py           # CLI entry point (Click)
     client.py        # Core streaming client
     parser.py        # NDJSON parser
@@ -45,7 +45,7 @@ pytest
 pytest tests/test_parser.py -v
 
 # Run CLI
-stream-claude --help
+cc-api --help
 ```
 
 ## Key Design Decisions

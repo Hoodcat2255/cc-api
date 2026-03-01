@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable, Generator
 from typing import Any, TypeVar
 
-from stream_claude.errors import ProcessError, RetryExhaustedError, StreamError
+from cc_api.errors import ProcessError, RetryExhaustedError, StreamError
 
 logger = logging.getLogger(__name__)
 
@@ -50,14 +50,14 @@ class RetryPolicy:
         if isinstance(error, ProcessError):
             # Retry process errors up to max_process_retries
             # But not authentication errors
-            from stream_claude.errors import AuthenticationError
+            from cc_api.errors import AuthenticationError
             if isinstance(error, AuthenticationError):
                 return False
             return attempt < self.max_process_retries
 
         if isinstance(error, StreamError):
             # Retry generic stream errors up to max_api_retries
-            from stream_claude.errors import (
+            from cc_api.errors import (
                 BudgetExceededError,
                 CLINotFoundError,
             )

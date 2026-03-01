@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from stream_claude.events import (
+from cc_api.events import (
     DoneEvent,
     ErrorEvent,
     StreamEvent,
@@ -18,7 +18,7 @@ from stream_claude.events import (
     ToolResultEvent,
     ToolUseEvent,
 )
-from stream_claude.formatter import OutputFormatter
+from cc_api.formatter import OutputFormatter
 
 
 class TestTextFormatHappyPath:

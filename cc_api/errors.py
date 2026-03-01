@@ -1,10 +1,10 @@
-"""stream-claude error types."""
+"""cc-api error types."""
 
 from __future__ import annotations
 
 
 class StreamError(Exception):
-    """Base error for all stream-claude errors."""
+    """Base error for all cc-api errors."""
 
     def __init__(self, message: str, *, details: str | None = None) -> None:
         super().__init__(message)

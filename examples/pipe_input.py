@@ -15,7 +15,7 @@ Demonstrates:
 
 import sys
 
-from stream_claude import (
+from cc_api import (
     CLINotFoundError,
     ProcessError,
     StreamCLI,

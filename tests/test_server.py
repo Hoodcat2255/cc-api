@@ -1,4 +1,4 @@
-"""Tests for the FastAPI server (stream_claude.server)."""
+"""Tests for the FastAPI server (cc_api.server)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from httpx import AsyncClient, ASGITransport
 
-from stream_claude.events import (
+from cc_api.events import (
     DoneEvent,
     ErrorEvent,
     StreamResult,
@@ -65,7 +65,7 @@ class TestHealthEndpoint:
     @pytest.mark.asyncio
     async def test_health_returns_200(self):
         """Health endpoint should return 200 OK."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
         async with AsyncClient(
             transport=ASGITransport(app=app), base_url="http://test"
@@ -76,7 +76,7 @@ class TestHealthEndpoint:
     @pytest.mark.asyncio
     async def test_health_returns_status_ok(self):
         """Health endpoint should return {"status": "ok"} in response body."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
         async with AsyncClient(
             transport=ASGITransport(app=app), base_url="http://test"
@@ -88,7 +88,7 @@ class TestHealthEndpoint:
     @pytest.mark.asyncio
     async def test_health_returns_version(self):
         """Health endpoint should include the package version."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
         async with AsyncClient(
             transport=ASGITransport(app=app), base_url="http://test"
@@ -108,9 +108,9 @@ class TestAskEndpoint:
     @pytest.mark.asyncio
     async def test_ask_returns_200_with_valid_prompt(self, sample_stream_result):
         """POST /ask with a valid prompt should return 200."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.return_value = sample_stream_result
 
@@ -126,9 +126,9 @@ class TestAskEndpoint:
     @pytest.mark.asyncio
     async def test_ask_returns_response_text(self, sample_stream_result):
         """POST /ask should return the text from StreamResult."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.return_value = sample_stream_result
 
@@ -145,9 +145,9 @@ class TestAskEndpoint:
     @pytest.mark.asyncio
     async def test_ask_returns_cost_and_tokens(self, sample_stream_result):
         """POST /ask response should include cost and token usage."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.return_value = sample_stream_result
 
@@ -166,9 +166,9 @@ class TestAskEndpoint:
     @pytest.mark.asyncio
     async def test_ask_passes_model_parameter(self, sample_stream_result):
         """POST /ask should forward optional model parameter to StreamCLI."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.return_value = sample_stream_result
 
@@ -188,9 +188,9 @@ class TestAskEndpoint:
     @pytest.mark.asyncio
     async def test_ask_passes_system_prompt(self, sample_stream_result):
         """POST /ask should forward optional system_prompt parameter."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.return_value = sample_stream_result
 
@@ -212,7 +212,7 @@ class TestAskEndpoint:
     @pytest.mark.asyncio
     async def test_ask_returns_422_without_prompt(self):
         """POST /ask without a prompt should return 422 validation error."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
         async with AsyncClient(
             transport=ASGITransport(app=app), base_url="http://test"
@@ -224,7 +224,7 @@ class TestAskEndpoint:
     @pytest.mark.asyncio
     async def test_ask_returns_422_with_empty_prompt(self):
         """POST /ask with an empty string prompt should return 422."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
         async with AsyncClient(
             transport=ASGITransport(app=app), base_url="http://test"
@@ -236,10 +236,10 @@ class TestAskEndpoint:
     @pytest.mark.asyncio
     async def test_ask_handles_stream_error(self):
         """POST /ask should return 500 when StreamCLI raises StreamError."""
-        from stream_claude.errors import StreamError
-        from stream_claude.server import app
+        from cc_api.errors import StreamError
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.side_effect = StreamError("Something went wrong")
 
@@ -257,10 +257,10 @@ class TestAskEndpoint:
     @pytest.mark.asyncio
     async def test_ask_handles_cli_not_found(self):
         """POST /ask should return 503 when CLI is not installed."""
-        from stream_claude.errors import CLINotFoundError
-        from stream_claude.server import app
+        from cc_api.errors import CLINotFoundError
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.side_effect = CLINotFoundError()
 
@@ -276,9 +276,9 @@ class TestAskEndpoint:
     @pytest.mark.asyncio
     async def test_ask_passes_max_budget(self, sample_stream_result):
         """POST /ask should forward max_budget_usd to StreamCLI."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.return_value = sample_stream_result
 
@@ -305,9 +305,9 @@ class TestStreamEndpoint:
     @pytest.mark.asyncio
     async def test_stream_returns_200(self, sample_stream_events):
         """POST /stream should return 200 with text/event-stream content type."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.stream.return_value = iter(sample_stream_events)
 
@@ -324,9 +324,9 @@ class TestStreamEndpoint:
     @pytest.mark.asyncio
     async def test_stream_emits_text_events(self, sample_stream_events):
         """POST /stream should emit SSE events with text data."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.stream.return_value = iter(sample_stream_events)
 
@@ -348,9 +348,9 @@ class TestStreamEndpoint:
     @pytest.mark.asyncio
     async def test_stream_emits_done_event(self, sample_stream_events):
         """POST /stream should emit a 'done' SSE event at the end."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.stream.return_value = iter(sample_stream_events)
 
@@ -369,9 +369,9 @@ class TestStreamEndpoint:
     @pytest.mark.asyncio
     async def test_stream_done_event_contains_cost(self, sample_stream_events):
         """The 'done' SSE event should contain cost and token information."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.stream.return_value = iter(sample_stream_events)
 
@@ -394,7 +394,7 @@ class TestStreamEndpoint:
     @pytest.mark.asyncio
     async def test_stream_returns_422_without_prompt(self):
         """POST /stream without a prompt should return 422."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
         async with AsyncClient(
             transport=ASGITransport(app=app), base_url="http://test"
@@ -406,14 +406,14 @@ class TestStreamEndpoint:
     @pytest.mark.asyncio
     async def test_stream_handles_error_event(self):
         """POST /stream should emit error SSE event when stream has ErrorEvent."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
         error_events = [
             SystemEvent(type="system", session_id="s", model="sonnet"),
             ErrorEvent(type="error", message="Rate limit exceeded", code="rate_limit"),
         ]
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.stream.return_value = iter(error_events)
 
@@ -432,9 +432,9 @@ class TestStreamEndpoint:
     @pytest.mark.asyncio
     async def test_stream_passes_model_parameter(self, sample_stream_events):
         """POST /stream should forward optional model to StreamCLI."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.stream.return_value = iter(sample_stream_events)
 
@@ -453,9 +453,9 @@ class TestStreamEndpoint:
     @pytest.mark.asyncio
     async def test_stream_text_events_have_correct_data(self, sample_stream_events):
         """Each text SSE event should contain the text chunk as JSON."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.stream.return_value = iter(sample_stream_events)
 
@@ -487,9 +487,9 @@ class TestSessionParameters:
     @pytest.mark.asyncio
     async def test_ask_passes_session_id(self, sample_stream_result):
         """POST /ask with session_id should forward it to StreamCLI."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.return_value = sample_stream_result
 
@@ -508,9 +508,9 @@ class TestSessionParameters:
     @pytest.mark.asyncio
     async def test_ask_passes_resume(self, sample_stream_result):
         """POST /ask with resume should forward it to StreamCLI."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.return_value = sample_stream_result
 
@@ -529,9 +529,9 @@ class TestSessionParameters:
     @pytest.mark.asyncio
     async def test_ask_passes_continue_conversation(self, sample_stream_result):
         """POST /ask with continue_conversation should forward it to StreamCLI."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.return_value = sample_stream_result
 
@@ -550,9 +550,9 @@ class TestSessionParameters:
     @pytest.mark.asyncio
     async def test_stream_passes_session_id(self, sample_stream_events):
         """POST /stream with session_id should forward it to StreamCLI."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.stream.return_value = iter(sample_stream_events)
 
@@ -571,9 +571,9 @@ class TestSessionParameters:
     @pytest.mark.asyncio
     async def test_stream_passes_resume(self, sample_stream_events):
         """POST /stream with resume should forward it to StreamCLI."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.stream.return_value = iter(sample_stream_events)
 
@@ -592,9 +592,9 @@ class TestSessionParameters:
     @pytest.mark.asyncio
     async def test_stream_passes_continue_conversation(self, sample_stream_events):
         """POST /stream with continue_conversation should forward it to StreamCLI."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.stream.return_value = iter(sample_stream_events)
 
@@ -613,7 +613,7 @@ class TestSessionParameters:
     @pytest.mark.asyncio
     async def test_ask_response_includes_session_id(self):
         """POST /ask response should include session_id from StreamResult."""
-        from stream_claude.server import app
+        from cc_api.server import app
 
         result_with_session = StreamResult(
             text="Hello!",
@@ -627,7 +627,7 @@ class TestSessionParameters:
             session_id="sess-123",
         )
 
-        with patch("stream_claude.server.StreamCLI") as MockCLI:
+        with patch("cc_api.server.StreamCLI") as MockCLI:
             instance = MockCLI.return_value
             instance.ask.return_value = result_with_session
 

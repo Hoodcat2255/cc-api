@@ -237,34 +237,34 @@ claude CLI stdout (NDJSON)
 
 ```bash
 # 기본 스트리밍 호출
-stream-claude "이 프로젝트를 분석해줘"
+cc-api "이 프로젝트를 분석해줘"
 
 # 모델 지정
-stream-claude --model opus "복잡한 문제를 풀어줘"
+cc-api --model opus "복잡한 문제를 풀어줘"
 
 # 시스템 프롬프트
-stream-claude --system "당신은 보안 전문가입니다" "이 코드의 취약점을 찾아줘"
+cc-api --system "당신은 보안 전문가입니다" "이 코드의 취약점을 찾아줘"
 
 # 비용 제한
-stream-claude --budget 1.0 "긴 분석을 수행해줘"
+cc-api --budget 1.0 "긴 분석을 수행해줘"
 
 # 출력 형식 제어
-stream-claude --format text "설명해줘"           # 텍스트만 (기본값)
-stream-claude --format json "JSON으로 응답해줘"   # 최종 JSON
-stream-claude --format events "분석해줘"          # 전체 이벤트 스트림
+cc-api --format text "설명해줘"           # 텍스트만 (기본값)
+cc-api --format json "JSON으로 응답해줘"   # 최종 JSON
+cc-api --format events "분석해줘"          # 전체 이벤트 스트림
 
 # 도구 제한
-stream-claude --tools "Read,Grep" "코드를 분석해줘"
+cc-api --tools "Read,Grep" "코드를 분석해줘"
 
 # stdin 파이프
-cat error.log | stream-claude "이 에러를 분석해줘"
-git diff | stream-claude "변경사항을 리뷰해줘"
+cat error.log | cc-api "이 에러를 분석해줘"
+git diff | cc-api "변경사항을 리뷰해줘"
 
 # 작업 디렉토리 지정
-stream-claude --cwd /path/to/project "프로젝트를 설명해줘"
+cc-api --cwd /path/to/project "프로젝트를 설명해줘"
 
 # 조합 사용
-git diff | stream-claude \
+git diff | cc-api \
   --model sonnet \
   --system "시니어 개발자처럼 리뷰해줘" \
   --budget 2.0 \
@@ -275,7 +275,7 @@ git diff | stream-claude \
 ### 4.2 프로그래밍 API (Python)
 
 ```python
-from stream_claude import StreamCLI
+from cc_api import StreamCLI
 
 # 인스턴스 생성
 cli = StreamCLI(
@@ -360,21 +360,21 @@ stream-json 모드에서 Claude Code CLI가 출력하는 NDJSON 이벤트를 파
 
 1. CLI 플래그 (최우선)
 2. 환경변수
-3. 프로젝트 설정 파일 (`.stream-claude.json` 또는 `.stream-claude.yaml`)
-4. 글로벌 설정 파일 (`~/.config/stream-claude/config.json`)
+3. 프로젝트 설정 파일 (`.cc-api.json` 또는 `.cc-api.yaml`)
+4. 글로벌 설정 파일 (`~/.config/cc-api/config.json`)
 5. 기본값
 
 환경변수 매핑:
 ```
-STREAM_CLAUDE_MODEL       -> --model
-STREAM_CLAUDE_BUDGET      -> --budget
-STREAM_CLAUDE_TIMEOUT     -> --timeout
-STREAM_CLAUDE_TOOLS       -> --tools
-STREAM_CLAUDE_FORMAT      -> --format
+CC_API_MODEL       -> --model
+CC_API_BUDGET      -> --budget
+CC_API_TIMEOUT     -> --timeout
+CC_API_TOOLS       -> --tools
+CC_API_FORMAT      -> --format
 ANTHROPIC_API_KEY         -> (Claude Code에 전달)
 ```
 
-프로젝트 설정 파일 예시 (`.stream-claude.json`):
+프로젝트 설정 파일 예시 (`.cc-api.json`):
 ```json
 {
   "model": "sonnet",
@@ -562,7 +562,7 @@ class ProcessWatchdog:
 
 의존 관계: T1.1 -> T1.2 -> T1.3 -> T1.4, T1.5는 T1.3과 병렬
 
-산출물: `stream_claude/` 패키지, `stream_text()` 메서드로 기본 스트리밍 동작
+산출물: `cc_api/` 패키지, `stream_text()` 메서드로 기본 스트리밍 동작
 
 ### Phase 2: 이벤트 시스템 + 옵션 지원 (M 복잡도, 2-3일)
 
@@ -607,7 +607,7 @@ class ProcessWatchdog:
 
 의존 관계: T4.1은 Phase 1-3 완료 후, T4.2는 T4.1과 병렬, T4.3은 독립, T4.4는 T4.1 이후
 
-산출물: `stream-claude` CLI 명령어, `astream()` 비동기 API
+산출물: `cc-api` CLI 명령어, `astream()` 비동기 API
 
 ### Phase 5: 테스트 + 문서화 (S 복잡도, 1-2일)
 

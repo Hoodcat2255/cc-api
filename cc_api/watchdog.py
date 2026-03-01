@@ -8,7 +8,7 @@ import threading
 import time
 from typing import Any
 
-from stream_claude.errors import TimeoutError
+from cc_api.errors import TimeoutError
 
 logger = logging.getLogger(__name__)
 

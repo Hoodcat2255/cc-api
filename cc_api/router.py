@@ -6,7 +6,7 @@ import logging
 import time
 from typing import Any
 
-from stream_claude.events import (
+from cc_api.events import (
     DoneEvent,
     ErrorEvent,
     StreamEvent,
