@@ -1,5 +1,3 @@
-@.claude/harness.md
-
 # CLAUDE.md
 
 ## Project Overview
